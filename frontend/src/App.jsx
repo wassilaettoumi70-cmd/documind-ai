@@ -8,6 +8,9 @@ import Recents from "./pages/Recents";
 import AllDocuments from "./pages/AllDocuments";
 import ProjectPage from "./pages/ProjectPage";
 import DocumentPage from "./pages/DocumentPage";
+import NotFound from "./pages/NotFound";
+
+
 function App() {
   return (
     <Routes>
@@ -22,6 +25,7 @@ function App() {
         <Route path="/projects/:id" element={<ProjectPage />} />
           <Route path="/" element={<Home />} />
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

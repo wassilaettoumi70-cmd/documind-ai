@@ -11,12 +11,12 @@ function WelcomeHeader() {
   });
 
   return (
-    <div className="flex items-start justify-between mb-10">
+    <div className="flex flex-col gap-4 md:flex-row md:items-start justify-between mb-10">
       <div>
         <p className="text-xs font-bold tracking-widest text-muted uppercase mb-3">
           Bonjour {firstName}
         </p>
-        <h1 className="text-4xl font-extrabold mb-3">
+        <h1 className="text-2xl md:text-4xl font-extrabold mb-3">
           Que voulez-vous comprendre aujourd'hui ?
         </h1>
         <p className="text-muted">
