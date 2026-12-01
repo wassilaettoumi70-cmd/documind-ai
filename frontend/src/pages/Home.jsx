@@ -1,5 +1,13 @@
+import WelcomeHeader from "../components/dashboard/WelcomeHeader";
+import UploadZone from "../components/dashboard/UploadZone";
+
 function Home() {
-  return <h1 className="text-4xl font-extrabold">Que voulez-vous comprendre aujourd'hui ?</h1>;
+  return (
+    <div>
+      <WelcomeHeader />
+      <UploadZone />
+    </div>
+  );
 }
 
 export default Home;
