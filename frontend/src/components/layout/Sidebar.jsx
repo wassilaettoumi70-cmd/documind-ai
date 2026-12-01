@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
-import { BookOpen, Plus, Home, Clock, Archive, Folder } from "lucide-react";
-import { currentUser, projects, storage } from "../../data/mockData";
+import { BookOpen, Plus, Home, Clock, Archive, Folder, LogOut } from "lucide-react";
+import { projects, storage } from "../../data/mockData";
+import { useAuth } from "../../hooks/useAuth";
 
 const navItems = [
   { to: "/", label: "Accueil", icon: Home },
@@ -9,6 +10,8 @@ const navItems = [
 ];
 
 function Sidebar() {
+  const { user, logout } = useAuth();
+
   const percent = (storage.used / storage.total) * 100;
 
   return (
@@ -72,15 +75,19 @@ function Sidebar() {
         </div>
       </div>
 
+      
       {/* User */}
       <div className="flex items-center gap-3 pt-4 border-t border-line">
         <div className="w-11 h-11 rounded-full bg-ink text-white font-bold flex items-center justify-center">
-          {currentUser.initials}
+         {user.initials}
         </div>
-        <div>
-          <p className="font-bold text-sm">{currentUser.name}</p>
-          <p className="text-xs text-muted">{currentUser.plan}</p>
+        <div className="flex-1">
+          <p className="font-bold text-sm">{user.name}</p>
+          <p className="text-xs text-muted">{user.plan}</p>
         </div>
+        <button onClick={logout} title="Se déconnecter" className="text-muted cursor-pointer">
+          <LogOut size={18} />
+        </button>
       </div>
     </aside>
   );

@@ -1,8 +1,10 @@
-import { currentUser } from "../../data/mockData";
+import { useAuth } from "../../hooks/useAuth";
 
 function WelcomeHeader() {
-  const firstName = currentUser.name.split(" ")[0];
-  const today = new Date().toLocaleDateString("fr-FR", {
+    const { user } = useAuth();
+    const firstName = user.name.split(" ")[0];
+
+    const today = new Date().toLocaleDateString("fr-FR", {
     weekday: "long",
     day: "numeric",
     month: "long",
