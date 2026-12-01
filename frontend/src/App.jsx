@@ -1,9 +1,15 @@
+import { Routes, Route } from "react-router-dom";
+import MainLayout from "./components/layout/MainLayout";
+import Home from "./pages/Home";
+
 function App() {
   return (
-    <h1 className="text-3xl font-bold text-indigo-600 p-8">
-      DocuMind AI
-    </h1>
-  )
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<Home />} />
+      </Route>
+    </Routes>
+  );
 }
 
-export default App
+export default App;
