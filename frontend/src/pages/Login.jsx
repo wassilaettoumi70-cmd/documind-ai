@@ -10,15 +10,26 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+
     if (!email || !password) {
       setError("Veuillez remplir tous les champs.");
       return;
     }
-    login(email);
-    navigate("/");
+
+    try {
+      setSubmitting(true);
+      await login(email, password);
+      navigate("/");
+    } catch (err) {
+      setError(err.response?.data?.message || "Impossible de contacter le serveur.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -43,9 +54,10 @@ function Login() {
 
         <button
           type="submit"
-          className="w-full bg-primary text-white font-bold py-3 rounded-xl cursor-pointer"
+          disabled={submitting}
+          className="w-full bg-primary text-white font-bold py-3 rounded-xl cursor-pointer disabled:opacity-60"
         >
-          Se connecter
+          {submitting ? "Connexion..." : "Se connecter"}
         </button>
       </form>
 

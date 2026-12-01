@@ -1,49 +1,53 @@
-import { createContext, useState } from "react";
+import { createContext, useEffect, useState } from "react";
+import {
+  loginRequest,
+  registerRequest,
+  meRequest,
+} from "../services/authService";
 
 export const AuthContext = createContext(null);
 
-function getInitials(name) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem("user");
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // Mnin t-ftah l-site: ila kayn token, jbed l-user mn l-backend
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setLoading(false);
+      return;
     }
-  });
 
-  const saveUser = (data) => {
-    setUser(data);
-    localStorage.setItem("user", JSON.stringify(data));
+    meRequest()
+      .then((data) => setUser(data.user))
+      .catch(() => localStorage.removeItem("token"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const saveSession = (data) => {
+    localStorage.setItem("token", data.token);
+    setUser(data.user);
   };
 
-  // Fictif: sera remplacé par un appel API au backend
-  const login = (email) => {
-    const name = email.split("@")[0];
-    saveUser({ name, email, initials: getInitials(name), plan: "Plan gratuit" });
+  const login = async (email, password) => {
+    const data = await loginRequest(email, password);
+    saveSession(data);
   };
 
-  const register = (name, email) => {
-    saveUser({ name, email, initials: getInitials(name), plan: "Plan gratuit" });
+  const register = async (name, email, password) => {
+    const data = await registerRequest(name, email, password);
+    saveSession(data);
   };
 
   const logout = () => {
+    localStorage.removeItem("token");
     setUser(null);
-    localStorage.removeItem("user");
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );
