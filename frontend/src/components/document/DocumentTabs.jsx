@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Sparkles, MessageSquare } from "lucide-react";
 import SummaryPanel from "./SummaryPanel";
-
+import ChatPanel from "./ChatPanel";
 const tabs = [
   { id: "summary", label: "Résumé", icon: Sparkles },
   { id: "chat", label: "Poser une question", icon: MessageSquare },
-];
 
+]
 function DocumentTabs({ document }) {
   const [activeTab, setActiveTab] = useState("summary");
 
@@ -31,11 +31,7 @@ function DocumentTabs({ document }) {
 
       {activeTab === "summary" && <SummaryPanel summary={document.summary} />}
 
-      {activeTab === "chat" && (
-        <div className="p-8 text-muted text-sm">
-          Le chat arrive à l'étape suivante.
-        </div>
-      )}
+      {activeTab === "chat" && <ChatPanel />}
     </div>
   );
 }
