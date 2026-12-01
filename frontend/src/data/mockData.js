@@ -53,3 +53,13 @@ export const currentDocument = {
     ],
   },
 };
+
+
+export const documents = [
+  { id: 1, title: "L'intelligence artificielle dans l'éducation.pdf", projectId: 1, date: "2026-11-30", pages: 42 },
+  { id: 2, title: "Méthodologie de recherche.pdf", projectId: 1, date: "2026-11-27", pages: 28 },
+  { id: 3, title: "Étude de marché 2026.pdf", projectId: 2, date: "2026-11-25", pages: 56 },
+  { id: 4, title: "Analyse des concurrents.pdf", projectId: 2, date: "2026-11-20", pages: 19 },
+  { id: 5, title: "Contrat de location.pdf", projectId: 3, date: "2026-11-15", pages: 6 },
+  { id: 6, title: "Bibliographie finale.pdf", projectId: 1, date: "2026-11-10", pages: 12 },
+];

@@ -4,7 +4,10 @@ import ProtectedRoute from "./components/layout/ProtectedRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-
+import Recents from "./pages/Recents";
+import AllDocuments from "./pages/AllDocuments";
+import ProjectPage from "./pages/ProjectPage";
+import DocumentPage from "./pages/DocumentPage";
 function App() {
   return (
     <Routes>
@@ -13,6 +16,10 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
+        <Route path="/recents" element={<Recents />} />
+        <Route path="/documents" element={<AllDocuments />} />
+        <Route path="/documents/:id" element={<DocumentPage />} />
+        <Route path="/projects/:id" element={<ProjectPage />} />
           <Route path="/" element={<Home />} />
         </Route>
       </Route>
