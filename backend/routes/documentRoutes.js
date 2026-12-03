@@ -8,6 +8,7 @@ const {
   deleteDocument,
   summarizeDocument,
 } = require("../controllers/documentController");
+const { getMessages, sendMessage } = require("../controllers/chatController");
 
 const router = express.Router();
 
@@ -40,6 +41,8 @@ router.post("/", uploadPdf, uploadDocument);
 router.get("/", getDocuments);
 router.get("/:id", getDocument);
 router.post("/:id/summarize", summarizeDocument);
+router.get("/:id/messages", getMessages);
+router.post("/:id/messages", sendMessage);
 router.delete("/:id", deleteDocument);
 
 module.exports = router;

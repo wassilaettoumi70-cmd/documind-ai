@@ -96,4 +96,4 @@ async function summarizeText(text) {
   return summary;
 }
 
-module.exports = { summarizeText };
+module.exports = { summarizeText, generateWithRetry };

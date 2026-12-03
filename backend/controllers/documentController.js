@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const Message = require("../models/Message");
 const pdfParse = require("pdf-parse");
 const Document = require("../models/Document");
 const chunkText = require("../utils/chunkText");
@@ -101,6 +102,8 @@ async function deleteDocument(req, res) {
       return res.status(404).json({ message: "Document introuvable." });
     }
 
+    await Message.deleteMany({ document: doc._id });
+    
     res.json({ message: "Document supprimé." });
   } catch (error) {
     console.error(error);
