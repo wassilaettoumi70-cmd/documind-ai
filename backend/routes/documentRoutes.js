@@ -6,6 +6,7 @@ const {
   getDocuments,
   getDocument,
   deleteDocument,
+  summarizeDocument,
 } = require("../controllers/documentController");
 
 const router = express.Router();
@@ -21,7 +22,6 @@ const upload = multer({
   },
 });
 
-// Kay-rjje3 message wad7 mnin kayn mochkil f l-upload
 function uploadPdf(req, res, next) {
   upload.single("file")(req, res, (err) => {
     if (err) {
@@ -39,6 +39,7 @@ router.use(protect);
 router.post("/", uploadPdf, uploadDocument);
 router.get("/", getDocuments);
 router.get("/:id", getDocument);
+router.post("/:id/summarize", summarizeDocument);
 router.delete("/:id", deleteDocument);
 
 module.exports = router;

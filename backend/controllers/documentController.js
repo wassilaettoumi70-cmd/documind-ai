@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const pdfParse = require("pdf-parse");
 const Document = require("../models/Document");
 const chunkText = require("../utils/chunkText");
+const { summarizeText } = require("../services/aiService");
 
 function formatDocument(doc) {
   return {
@@ -35,7 +36,6 @@ async function uploadDocument(req, res) {
       });
     }
 
-    // Les accents dans le nom du fichier arrivent mal encodés
     const title = Buffer.from(req.file.originalname, "latin1").toString("utf8");
 
     const doc = await Document.create({
@@ -108,4 +108,51 @@ async function deleteDocument(req, res) {
   }
 }
 
-module.exports = { uploadDocument, getDocuments, getDocument, deleteDocument };
+// POST /api/documents/:id/summarize
+async function summarizeDocument(req, res) {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "Identifiant invalide." });
+    }
+
+    const doc = await Document.findOne({ _id: id, user: req.user._id });
+    if (!doc) {
+      return res.status(404).json({ message: "Document introuvable." });
+    }
+
+    // Résumé déjà généré : on le renvoie (?force=true pour le refaire)
+    if (doc.summary && doc.summary.short && req.query.force !== "true") {
+      return res.json({ summary: doc.summary });
+    }
+
+    const summary = await summarizeText(doc.text);
+    doc.summary = summary;
+    await doc.save();
+
+    res.json({ summary });
+  } catch (error) {
+    console.error(error);
+
+    if (error.code === "NO_API_KEY") {
+      return res.status(500).json({ message: "Clé API IA non configurée sur le serveur." });
+    }
+    if (error.status === 429) {
+      return res
+        .status(429)
+        .json({ message: "Limite gratuite atteinte. Réessayez dans une minute." });
+    }
+    if (error.code === "BAD_AI_RESPONSE" || error.status) {
+      return res.status(502).json({ message: "Le service IA a échoué. Réessayez." });
+    }
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+}
+
+module.exports = {
+  uploadDocument,
+  getDocuments,
+  getDocument,
+  deleteDocument,
+  summarizeDocument,
+};

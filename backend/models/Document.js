@@ -8,7 +8,7 @@ const documentSchema = new mongoose.Schema(
     pages: { type: Number, default: 0 },
     text: { type: String, required: true },
     chunks: [String],
-    summary: { type: String, default: "" },
+    summary: { type: mongoose.Schema.Types.Mixed, default: null },
   },
   { timestamps: true }
 );
