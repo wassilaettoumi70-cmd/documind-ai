@@ -105,7 +105,7 @@ function Sidebar() {
 
       {/* Fenêtre "Nouveau document" */}
       <Modal open={showUpload} onClose={() => setShowUpload(false)} title="Nouveau document">
-        <UploadZone />
+        <UploadZone  onSuccess={() => setShowUpload(false)} />
       </Modal>
     </aside>
   );

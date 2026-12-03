@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import DocumentCard from "../components/document/DocumentCard";
 import EmptyState from "../components/ui/EmptyState";
-import { documents } from "../data/mockData";
+import { useDocuments } from "../hooks/useDocuments";
 
 function AllDocuments() {
+  const { documents, loading, error } = useDocuments();
   const [query, setQuery] = useState("");
 
   const filtered = documents.filter((doc) =>
@@ -27,15 +28,18 @@ function AllDocuments() {
         />
       </div>
 
-      {filtered.length === 0 ? (
+      {loading && <p className="text-sm text-muted">Chargement...</p>}
+      {error && <p className="text-sm text-red-500">{error}</p>}
+
+      {!loading && !error && filtered.length === 0 && (
         <EmptyState message="Aucun document trouvé." />
-      ) : (
-        <div className="flex flex-col gap-3">
-          {filtered.map((doc) => (
-            <DocumentCard key={doc.id} document={doc} />
-          ))}
-        </div>
       )}
+
+      <div className="flex flex-col gap-3">
+        {filtered.map((doc) => (
+          <DocumentCard key={doc.id} document={doc} />
+        ))}
+      </div>
     </div>
   );
 }

@@ -13,4 +13,9 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Message d'erreur wad7 mn backend
+export function getErrorMessage(error) {
+  return error.response?.data?.message || "Impossible de contacter le serveur.";
+}
+
 export default api;
