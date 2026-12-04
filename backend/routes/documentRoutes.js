@@ -5,6 +5,7 @@ const {
   uploadDocument,
   getDocuments,
   getDocument,
+  updateDocument,
   deleteDocument,
   summarizeDocument,
 } = require("../controllers/documentController");
@@ -40,6 +41,7 @@ router.use(protect);
 router.post("/", uploadPdf, uploadDocument);
 router.get("/", getDocuments);
 router.get("/:id", getDocument);
+router.patch("/:id", updateDocument);
 router.post("/:id/summarize", summarizeDocument);
 router.get("/:id/messages", getMessages);
 router.post("/:id/messages", sendMessage);
