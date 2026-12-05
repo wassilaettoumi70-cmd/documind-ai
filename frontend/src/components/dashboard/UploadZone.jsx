@@ -4,7 +4,7 @@ import { Upload } from "lucide-react";
 import { uploadDocument } from "../../services/documentService";
 import { getErrorMessage } from "../../services/api";
 
-function UploadZone({ onSuccess }) {
+function UploadZone({ onSuccess, projectId }) {
   const inputRef = useRef(null);
   const navigate = useNavigate();
   const [isDragging, setIsDragging] = useState(false);
@@ -26,8 +26,8 @@ function UploadZone({ onSuccess }) {
 
     try {
       setUploading(true);
-      const data = await uploadDocument(file);
-      if (onSuccess) onSuccess();
+      const data = await uploadDocument(file, projectId);
+      if (onSuccess) await onSuccess();
       navigate(`/documents/${data.document.id}`);
     } catch (err) {
       setError(getErrorMessage(err));

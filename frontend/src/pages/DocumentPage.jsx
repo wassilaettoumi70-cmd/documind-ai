@@ -4,17 +4,24 @@ import { ArrowLeft } from "lucide-react";
 import DocumentPreview from "../components/document/DocumentPreview";
 import DocumentTabs from "../components/document/DocumentTabs";
 import EmptyState from "../components/ui/EmptyState";
-import { getDocument, summarizeDocument } from "../services/documentService";
+import {
+  getDocument,
+  summarizeDocument,
+  updateDocument,
+} from "../services/documentService";
 import { getErrorMessage } from "../services/api";
+import { useProjects } from "../hooks/useProjects";
 
 function DocumentPage() {
   const { id } = useParams();
+  const { projects, reloadProjects } = useProjects();
   const [doc, setDoc] = useState(null);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [summaryError, setSummaryError] = useState("");
+  const [moveError, setMoveError] = useState("");
 
   const loadSummary = useCallback(async () => {
     try {
@@ -64,15 +71,46 @@ function DocumentPage() {
     };
   }, [id, loadSummary]);
 
+  const handleMove = async (e) => {
+    try {
+      setMoveError("");
+      const data = await updateDocument(id, { projectId: e.target.value || null });
+      setDoc((prev) => ({ ...prev, project: data.document.project }));
+      await reloadProjects();
+    } catch (err) {
+      setMoveError(getErrorMessage(err));
+    }
+  };
+
   if (loading) return <p className="text-sm text-muted">Chargement...</p>;
   if (error || !doc) return <EmptyState message={error || "Document introuvable."} />;
 
   return (
     <div>
-      <Link to="/documents" className="flex items-center gap-2 text-sm text-muted mb-6">
-        <ArrowLeft size={16} />
-        Retour aux documents
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <Link to="/documents" className="flex items-center gap-2 text-sm text-muted">
+          <ArrowLeft size={16} />
+          Retour aux documents
+        </Link>
+
+        <label className="flex items-center gap-2 text-sm text-muted">
+          Projet :
+          <select
+            value={doc.project || ""}
+            onChange={handleMove}
+            className="border border-line rounded-xl px-3 py-2 text-sm bg-white outline-none cursor-pointer"
+          >
+            <option value="">Aucun projet</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {moveError && <p className="text-sm text-red-500 mb-4">{moveError}</p>}
 
       <div className="grid grid-cols-1 xl:grid-cols-[2fr_3fr] gap-8">
         <DocumentPreview document={doc} />

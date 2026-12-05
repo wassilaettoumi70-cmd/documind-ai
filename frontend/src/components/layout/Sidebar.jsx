@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { BookOpen, Plus, Home, Clock, Archive, Folder, LogOut } from "lucide-react";
-import { projects, storage } from "../../data/mockData";
+import { storage } from "../../data/mockData";
+import { PROJECT_COLORS } from "../../data/projectColors";
 import { useAuth } from "../../hooks/useAuth";
+import { useProjects } from "../../hooks/useProjects";
+import { createProject } from "../../services/projectService";
 import Modal from "../ui/Modal";
 import UploadZone from "../dashboard/UploadZone";
+import ProjectFormModal from "../sidebar/ProjectFormModal";
 
 const navItems = [
   { to: "/", label: "Accueil", icon: Home },
@@ -14,8 +18,15 @@ const navItems = [
 
 function Sidebar() {
   const { user, logout } = useAuth();
+  const { projects, reloadProjects } = useProjects();
   const [showUpload, setShowUpload] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
   const percent = (storage.used / storage.total) * 100;
+
+  const handleCreate = async (name, color) => {
+    await createProject(name, color);
+    await reloadProjects();
+  };
 
   return (
     <aside className="w-80 shrink-0 bg-white border-r border-line flex flex-col p-6 h-screen sticky top-0">
@@ -59,8 +70,21 @@ function Sidebar() {
       <div className="flex-1 pt-6 overflow-y-auto">
         <div className="flex items-center justify-between mb-3 px-1">
           <span className="text-xs font-bold tracking-widest text-muted">PROJETS</span>
-          <Plus size={16} className="text-muted" />
+          <button
+            onClick={() => setShowCreate(true)}
+            title="Nouveau projet"
+            className="text-muted cursor-pointer"
+          >
+            <Plus size={16} />
+          </button>
         </div>
+
+        {projects.length === 0 && (
+          <p className="text-xs text-muted px-4">
+            Aucun projet. Cliquez sur + pour en créer un.
+          </p>
+        )}
+
         {projects.map((p) => (
           <NavLink
             key={p.id}
@@ -71,8 +95,8 @@ function Sidebar() {
               }`
             }
           >
-            <Folder size={18} className={p.color} />
-            <span className="flex-1">{p.name}</span>
+            <Folder size={18} className={PROJECT_COLORS[p.color] || "text-primary"} />
+            <span className="flex-1 truncate">{p.name}</span>
             <span className="text-xs">{p.count}</span>
           </NavLink>
         ))}
@@ -105,8 +129,18 @@ function Sidebar() {
 
       {/* Fenêtre "Nouveau document" */}
       <Modal open={showUpload} onClose={() => setShowUpload(false)} title="Nouveau document">
-        <UploadZone  onSuccess={() => setShowUpload(false)} />
+        <UploadZone onSuccess={() => setShowUpload(false)} />
       </Modal>
+
+      {/* Fenêtre "Nouveau projet" */}
+      {showCreate && (
+        <ProjectFormModal
+          title="Nouveau projet"
+          submitLabel="Créer"
+          onSubmit={handleCreate}
+          onClose={() => setShowCreate(false)}
+        />
+      )}
     </aside>
   );
 }
