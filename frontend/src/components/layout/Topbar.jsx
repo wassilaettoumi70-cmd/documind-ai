@@ -1,6 +1,17 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Search, Zap, HelpCircle, Menu } from "lucide-react";
 
 function Topbar({ onMenuClick }) {
+  const navigate = useNavigate();
+  const [value, setValue] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const query = value.trim();
+    navigate(query ? `/documents?q=${encodeURIComponent(query)}` : "/documents");
+  };
+
   return (
     <header className="h-24 bg-white border-b border-line flex items-center justify-between gap-4 px-5 md:px-12">
       <div className="flex items-center gap-4 flex-1">
@@ -8,14 +19,19 @@ function Topbar({ onMenuClick }) {
           <Menu size={24} />
         </button>
 
-        <div className="flex items-center gap-3 w-full max-w-[540px] border border-line rounded-2xl px-5 py-3 bg-surface">
+        <form
+          onSubmit={handleSubmit}
+          className="flex items-center gap-3 w-full max-w-[540px] border border-line rounded-2xl px-5 py-3 bg-surface"
+        >
           <Search size={20} className="text-muted" />
           <input
             type="text"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
             placeholder="Rechercher dans vos documents..."
             className="flex-1 bg-transparent outline-none text-sm min-w-0"
           />
-        </div>
+        </form>
       </div>
 
       <div className="flex items-center gap-4">
