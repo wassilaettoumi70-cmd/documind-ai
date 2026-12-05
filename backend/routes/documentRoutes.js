@@ -10,6 +10,7 @@ const {
   summarizeDocument,
 } = require("../controllers/documentController");
 const { getMessages, sendMessage } = require("../controllers/chatController");
+const { getStats } = require("../controllers/statsController");
 
 const router = express.Router();
 
@@ -40,6 +41,7 @@ router.use(protect);
 
 router.post("/", uploadPdf, uploadDocument);
 router.get("/", getDocuments);
+router.get("/stats", getStats);
 router.get("/:id", getDocument);
 router.patch("/:id", updateDocument);
 router.post("/:id/summarize", summarizeDocument);

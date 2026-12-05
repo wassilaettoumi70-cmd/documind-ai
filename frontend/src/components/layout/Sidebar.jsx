@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { BookOpen, Plus, Home, Clock, Archive, Folder, LogOut } from "lucide-react";
-import { storage } from "../../data/mockData";
 import { PROJECT_COLORS } from "../../data/projectColors";
 import { useAuth } from "../../hooks/useAuth";
 import { useProjects } from "../../hooks/useProjects";
@@ -16,12 +15,20 @@ const navItems = [
   { to: "/documents", label: "Tous les documents", icon: Archive },
 ];
 
+const TOTAL_STORAGE = 5 * 1024 * 1024 * 1024; // 5 Go (affichage seulement)
+
+function formatStorage(bytes) {
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} Go`;
+}
+
 function Sidebar() {
   const { user, logout } = useAuth();
-  const { projects, reloadProjects } = useProjects();
+  const { projects, stats, reloadProjects } = useProjects();
   const [showUpload, setShowUpload] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
-  const percent = (storage.used / storage.total) * 100;
+  const percent = Math.min((stats.totalSize / TOTAL_STORAGE) * 100, 100);
 
   const handleCreate = async (name, color) => {
     await createProject(name, color);
@@ -106,7 +113,7 @@ function Sidebar() {
       <div className="py-4">
         <div className="flex justify-between text-xs text-muted mb-2">
           <span>Stockage</span>
-          <span>{storage.used} / {storage.total} Go</span>
+          <span>{formatStorage(stats.totalSize)} / 5 Go</span>
         </div>
         <div className="h-1.5 bg-line rounded-full">
           <div className="h-full bg-primary rounded-full" style={{ width: `${percent}%` }} />

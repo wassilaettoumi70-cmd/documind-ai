@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import DocumentPreview from "../components/document/DocumentPreview";
 import DocumentTabs from "../components/document/DocumentTabs";
 import EmptyState from "../components/ui/EmptyState";
@@ -8,12 +8,14 @@ import {
   getDocument,
   summarizeDocument,
   updateDocument,
+  deleteDocument,
 } from "../services/documentService";
 import { getErrorMessage } from "../services/api";
 import { useProjects } from "../hooks/useProjects";
 
 function DocumentPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { projects, reloadProjects } = useProjects();
   const [doc, setDoc] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -21,7 +23,7 @@ function DocumentPage() {
   const [error, setError] = useState("");
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [summaryError, setSummaryError] = useState("");
-  const [moveError, setMoveError] = useState("");
+  const [actionError, setActionError] = useState("");
 
   const loadSummary = useCallback(async () => {
     try {
@@ -73,12 +75,28 @@ function DocumentPage() {
 
   const handleMove = async (e) => {
     try {
-      setMoveError("");
+      setActionError("");
       const data = await updateDocument(id, { projectId: e.target.value || null });
       setDoc((prev) => ({ ...prev, project: data.document.project }));
       await reloadProjects();
     } catch (err) {
-      setMoveError(getErrorMessage(err));
+      setActionError(getErrorMessage(err));
+    }
+  };
+
+  const handleDelete = async () => {
+    const ok = window.confirm(
+      `Supprimer "${doc.title}" ? Le résumé et les questions seront aussi supprimés.`
+    );
+    if (!ok) return;
+
+    try {
+      setActionError("");
+      await deleteDocument(id);
+      await reloadProjects();
+      navigate("/documents");
+    } catch (err) {
+      setActionError(getErrorMessage(err));
     }
   };
 
@@ -93,24 +111,34 @@ function DocumentPage() {
           Retour aux documents
         </Link>
 
-        <label className="flex items-center gap-2 text-sm text-muted">
-          Projet :
-          <select
-            value={doc.project || ""}
-            onChange={handleMove}
-            className="border border-line rounded-xl px-3 py-2 text-sm bg-white outline-none cursor-pointer"
+        <div className="flex items-center gap-3">
+          <label className="flex items-center gap-2 text-sm text-muted">
+            Projet :
+            <select
+              value={doc.project || ""}
+              onChange={handleMove}
+              className="border border-line rounded-xl px-3 py-2 text-sm bg-white outline-none cursor-pointer"
+            >
+              <option value="">Aucun projet</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <button
+            onClick={handleDelete}
+            title="Supprimer le document"
+            className="w-10 h-10 rounded-xl border border-line bg-white flex items-center justify-center text-red-500 cursor-pointer"
           >
-            <option value="">Aucun projet</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            <Trash2 size={18} />
+          </button>
+        </div>
       </div>
 
-      {moveError && <p className="text-sm text-red-500 mb-4">{moveError}</p>}
+      {actionError && <p className="text-sm text-red-500 mb-4">{actionError}</p>}
 
       <div className="grid grid-cols-1 xl:grid-cols-[2fr_3fr] gap-8">
         <DocumentPreview document={doc} />

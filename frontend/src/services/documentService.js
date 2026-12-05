@@ -15,6 +15,11 @@ export async function getDocuments(projectId) {
   return data;
 }
 
+export async function getStats() {
+  const { data } = await api.get("/documents/stats");
+  return data;
+}
+
 export async function getDocument(id) {
   const { data } = await api.get(`/documents/${id}`);
   return data;
@@ -22,6 +27,11 @@ export async function getDocument(id) {
 
 export async function updateDocument(id, payload) {
   const { data } = await api.patch(`/documents/${id}`, payload);
+  return data;
+}
+
+export async function deleteDocument(id) {
+  const { data } = await api.delete(`/documents/${id}`);
   return data;
 }
 
