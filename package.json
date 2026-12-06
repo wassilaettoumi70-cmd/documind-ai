@@ -1,0 +1,28 @@
+{
+  "name": "documind-ai",
+  "version": "1.0.0",
+  "description": "Assistant IA pour documents PDF : l'utilisateur dépose un PDF, obtient un **résumé automatique** (court ou détaillé) et peut **poser des questions** sur son contenu. Les documents sont organisés par **projets**.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wassilaettoumi70-cmd/documind-ai.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/wassilaettoumi70-cmd/documind-ai/issues"
+  },
+  "homepage": "https://github.com/wassilaettoumi70-cmd/documind-ai#readme",
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
