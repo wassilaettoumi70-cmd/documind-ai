@@ -66,14 +66,15 @@ git clone https://github.com/wassilaettoumi70-cmd/documind-ai.git
 cd documind-ai
 ```
 
-**Backend**
+**Installation des dépendances (depuis la racine)**
 
 ```bash
-cd backend
-npm install
+npm run install:all
 ```
 
-Créer un fichier `backend/.env` (voir `.env.example`) :
+**Configuration**
+
+Créer un fichier `backend/.env` (voir `backend/.env.example`) :
 
 ```
 PORT=5000
@@ -86,28 +87,27 @@ GEMINI_MODEL=gemini-3.8-flash
 GEMINI_FALLBACK_MODEL=
 ```
 
-```bash
-npm run dev
-```
-
-**Frontend**
-
-```bash
-cd frontend
-npm install
-```
-
-Créer `frontend/.env` :
+Créer un fichier `frontend/.env` :
 
 ```
 VITE_API_URL=http://localhost:5000/api
 ```
 
+**Lancement**
+
 ```bash
 npm run dev
 ```
 
-Ouvrir http://localhost:5173.
+Le backend (http://localhost:5000) et le frontend (http://localhost:5173) démarrent ensemble dans le même terminal.
+
+**Lancement séparé (optionnel)**
+
+```bash
+npm run dev --prefix backend
+npm run dev --prefix frontend
+
+```.
 
 ## API (résumé)
 
