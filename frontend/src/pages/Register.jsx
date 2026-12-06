@@ -14,13 +14,16 @@ function Register() {
     confirm: "",
   });
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+
     if (!form.name || !form.email || !form.password) {
       setError("Veuillez remplir tous les champs.");
       return;
@@ -33,8 +36,16 @@ function Register() {
       setError("Les mots de passe ne correspondent pas.");
       return;
     }
-    register(form.name, form.email);
-    navigate("/");
+
+    try {
+      setSubmitting(true);
+      await register(form.name, form.email, form.password);
+      navigate("/");
+    } catch (err) {
+      setError(err.response?.data?.message || "Impossible de contacter le serveur.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -49,9 +60,10 @@ function Register() {
 
         <button
           type="submit"
-          className="w-full bg-primary text-white font-bold py-3 rounded-xl cursor-pointer"
+          disabled={submitting}
+          className="w-full bg-primary text-white font-bold py-3 rounded-xl cursor-pointer disabled:opacity-60"
         >
-          S'inscrire
+          {submitting ? "Création..." : "S'inscrire"}
         </button>
       </form>
 

@@ -1,14 +1,25 @@
 import { Link } from "react-router-dom";
 import { FileText } from "lucide-react";
-import { projects } from "../../data/mockData";
+
+function formatSize(bytes) {
+  if (!bytes) return "";
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+}
 
 function DocumentCard({ document }) {
-  const project = projects.find((p) => p.id === document.projectId);
-  const date = new Date(document.date).toLocaleDateString("fr-FR", {
+  const date = new Date(document.createdAt || document.date).toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
+
+  const details = [
+    document.pages ? `${document.pages} pages` : null,
+    formatSize(document.size),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <Link
@@ -21,9 +32,7 @@ function DocumentCard({ document }) {
 
       <div className="flex-1 min-w-0">
         <p className="font-bold truncate">{document.title}</p>
-        <p className="text-xs text-muted mt-1">
-          {project?.name} · {document.pages} pages
-        </p>
+        {details && <p className="text-xs text-muted mt-1">{details}</p>}
       </div>
 
       <span className="text-xs text-muted shrink-0">{date}</span>
